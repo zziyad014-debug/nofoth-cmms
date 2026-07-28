@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ period.name }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4>{{ period.name }}</h4>
+  <a href="{% url 'custody:expense_create' %}" class="btn btn-outline-primary">سند صرف جديد</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-4"><div class="stat-card bg-stat-3"><h2>{{ period.amount }}</h2><div>قيمة العهدة</div></div></div>
+  <div class="col-6 col-md-4"><div class="stat-card bg-stat-2"><h2>{{ period.total_spent }}</h2><div>إجمالي المصروف</div></div></div>
+  <div class="col-6 col-md-4"><div class="stat-card bg-stat-1"><h2>{{ period.remaining }}</h2><div>المتبقي</div></div></div>
+</div>
+
+<h5>التصنيف حسب نوع الصرف</h5>
+<div class="table-responsive-card p-3 mb-4">
+  <table class="table table-sm mb-0">
+    <thead><tr><th>النوع</th><th>الإجمالي</th></tr></thead>
+    <tbody>
+    {% for row in by_type %}<tr><td>{{ row.expense_type }}</td><td>{{ row.total }}</td></tr>
+    {% empty %}<tr><td colspan="2" class="text-center text-muted py-3">لا توجد مصروفات بعد</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h5>سندات الصرف</h5>
+<div class="table-responsive-card p-3">
+  <div class="table-responsive">
+  <table class="table table-sm mb-0">
+    <thead><tr><th>رقم السند</th><th>الموقع</th><th>النوع</th><th>المبلغ</th><th>التاريخ</th><th></th></tr></thead>
+    <tbody>
+    {% for e in expenses %}
+      <tr>
+        <td>{{ e.voucher_number }}</td>
+        <td>{{ e.site }}</td>
+        <td>{{ e.get_expense_type_display }}</td>
+        <td>{{ e.amount }}</td>
+        <td>{{ e.created_at|date:"Y-m-d" }}</td>
+        <td><a href="{% url 'custody:expense_print' e.pk %}" target="_blank">طباعة</a></td>
+      </tr>
+    {% empty %}<tr><td colspan="6" class="text-center text-muted py-3">لا توجد سندات صرف</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endblock %}

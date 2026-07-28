@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ site.name }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4>{{ site.name }} <small class="text-muted">({{ site.get_kind_display }} - {{ site.region.name }})</small></h4>
+  {% if user.is_admin_role %}<a href="{% url 'locations:site_update' site.pk %}" class="btn btn-outline-primary">تعديل</a>{% endif %}
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-6">
+    <div class="card p-3">
+      <p class="mb-1"><strong>الرمز:</strong> {{ site.code }}</p>
+      <p class="mb-1"><strong>العنوان:</strong> {{ site.address|default:"—" }}</p>
+      <p class="mb-1"><strong>الهاتف:</strong> {{ site.phone|default:"—" }}</p>
+      <p class="mb-0"><strong>مركز تكلفة مستقل:</strong> {% if site.is_cost_center %}نعم{% else %}لا{% endif %}</p>
+    </div>
+  </div>
+</div>
+
+<h5>آخر التذاكر</h5>
+<div class="table-responsive-card p-3 mb-4">
+  <div class="table-responsive">
+  <table class="table table-sm mb-0">
+    <thead><tr><th>الرقم</th><th>نوع العطل</th><th>الحالة</th><th></th></tr></thead>
+    <tbody>
+    {% for t in tickets %}
+      <tr><td>{{ t.reference_number }}</td><td>{{ t.get_fault_type_display }}</td><td><span class="badge badge-status-{{ t.status }}">{{ t.get_status_display }}</span></td><td><a href="{% url 'tickets:ticket_detail' t.pk %}">عرض</a></td></tr>
+    {% empty %}<tr><td colspan="4" class="text-center text-muted py-3">لا توجد تذاكر</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+
+<h5>المعدات المسجّلة</h5>
+<div class="table-responsive-card p-3">
+  <div class="table-responsive">
+  <table class="table table-sm mb-0">
+    <thead><tr><th>الاسم</th><th>الرقم التعريفي</th><th>النوع</th></tr></thead>
+    <tbody>
+    {% for e in equipment %}
+      <tr><td><a href="{% url 'assets:equipment_detail' e.pk %}">{{ e.name }}</a></td><td>{{ e.asset_tag }}</td><td>{{ e.get_category_display }}</td></tr>
+    {% empty %}<tr><td colspan="3" class="text-center text-muted py-3">لا توجد معدات مسجّلة</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endblock %}

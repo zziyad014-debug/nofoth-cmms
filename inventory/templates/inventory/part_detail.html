@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ part.name }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4>{{ part.name }} <small class="text-muted">({{ part.code }})</small></h4>
+  <a href="{% url 'inventory:part_update' part.pk %}" class="btn btn-outline-primary">تعديل</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="stat-card {% if part.is_low_stock %}bg-stat-5{% else %}bg-stat-1{% endif %}"><h2>{{ part.quantity_on_hand }}</h2><div>الكمية الحالية ({{ part.unit }})</div></div></div>
+  <div class="col-6 col-md-3"><div class="stat-card bg-stat-3"><h2>{{ part.reorder_level }}</h2><div>حد إعادة الطلب</div></div></div>
+</div>
+
+<div class="card p-3 mb-4">
+  <h6 class="text-muted">تسجيل توريد جديد</h6>
+  <form method="post" action="{% url 'inventory:part_receive' part.pk %}" class="row g-2">
+    {% csrf_token %}
+    <div class="col-md-3">{{ receive_form.quantity }}</div>
+    <div class="col-md-6">{{ receive_form.note }}</div>
+    <div class="col-md-3"><button class="btn btn-success w-100">تسجيل التوريد</button></div>
+  </form>
+</div>
+
+<h5>حركات المخزون</h5>
+<div class="table-responsive-card p-3">
+  <div class="table-responsive">
+  <table class="table table-sm mb-0">
+    <thead><tr><th>النوع</th><th>الكمية</th><th>التذكرة المرتبطة</th><th>ملاحظة</th><th>التاريخ</th></tr></thead>
+    <tbody>
+    {% for m in movements %}
+      <tr>
+        <td>{{ m.get_movement_type_display }}</td>
+        <td>{{ m.quantity }}</td>
+        <td>{% if m.ticket %}<a href="{% url 'tickets:ticket_detail' m.ticket.pk %}">{{ m.ticket.reference_number }}</a>{% else %}—{% endif %}</td>
+        <td>{{ m.note }}</td>
+        <td>{{ m.created_at|date:"Y-m-d H:i" }}</td>
+      </tr>
+    {% empty %}<tr><td colspan="5" class="text-center text-muted py-3">لا توجد حركات مسجّلة</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endblock %}

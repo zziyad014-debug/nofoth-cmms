@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}العهدة الدورية{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4>دورات العهدة</h4>
+  <div class="d-flex gap-2">
+    <a href="{% url 'custody:monthly_report' %}" class="btn btn-outline-dark">التقرير الشهري</a>
+    <a href="{% url 'custody:expense_create' %}" class="btn btn-outline-primary">سند صرف جديد</a>
+    <a href="{% url 'custody:period_create' %}" class="btn btn-success">+ فتح عهدة جديدة</a>
+  </div>
+</div>
+<div class="table-responsive-card p-3">
+  <div class="table-responsive">
+  <table class="table table-hover align-middle mb-0">
+    <thead><tr><th>الاسم</th><th>القيمة</th><th>المصروف</th><th>المتبقي</th><th>الحالة</th><th>البدء</th></tr></thead>
+    <tbody>
+    {% for p in periods %}
+      <tr>
+        <td><a href="{% url 'custody:period_detail' p.pk %}">{{ p.name }}</a></td>
+        <td>{{ p.amount }}</td>
+        <td>{{ p.total_spent }}</td>
+        <td>{{ p.remaining }}</td>
+        <td>{% if p.status == "OPEN" %}<span class="badge text-bg-success">مفتوحة</span>{% else %}<span class="badge text-bg-secondary">مغلقة</span>{% endif %}</td>
+        <td>{{ p.start_date }}</td>
+      </tr>
+    {% empty %}<tr><td colspan="6" class="text-center text-muted py-3">لا توجد دورات عهدة</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endblock %}

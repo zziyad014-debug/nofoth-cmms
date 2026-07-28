@@ -1,0 +1,18 @@
+{% extends "base_print.html" %}
+{% block title %}فاتورة {{ invoice.invoice_number }}{% endblock %}
+{% block print_content %}
+<h2 style="text-align:center;">فاتورة صيانة</h2>
+<table>
+  <tr><th>رقم الفاتورة</th><td>{{ invoice.invoice_number }}</td></tr>
+  <tr><th>موجّهة إلى</th><td>{{ invoice.billed_site }}</td></tr>
+  <tr><th>التذكرة المرتبطة</th><td>{{ invoice.ticket.reference_number|default:"—" }}</td></tr>
+  <tr><th>البيان</th><td>{{ invoice.description|default:"—" }}</td></tr>
+  <tr><th>أُصدرت بواسطة</th><td>{{ invoice.issued_by }}</td></tr>
+  <tr><th>التاريخ</th><td>{{ invoice.issued_at|date:"Y-m-d H:i" }}</td></tr>
+</table>
+<div class="amount-box">إجمالي المبلغ المستحق: {{ invoice.amount }} ريال سعودي</div>
+<div class="signatures">
+  <div>توقيع المستلم</div>
+  <div>ختم واعتماد الصيانة</div>
+</div>
+{% endblock %}

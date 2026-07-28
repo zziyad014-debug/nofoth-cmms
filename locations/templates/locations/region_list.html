@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}المناطق{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4>المناطق الجغرافية</h4>
+  <a href="{% url 'locations:region_create' %}" class="btn btn-success">+ منطقة جديدة</a>
+</div>
+<div class="row g-3">
+  {% for r in regions %}
+  <div class="col-md-4">
+    <div class="card p-3">
+      <h5>{{ r.name }}</h5>
+      <p class="text-muted mb-1">عدد الفروع: {{ r.branch_count }}</p>
+      <p class="text-muted small mb-0">{{ r.notes }}</p>
+    </div>
+  </div>
+  {% empty %}
+  <p class="text-muted">لا توجد مناطق مضافة بعد.</p>
+  {% endfor %}
+</div>
+{% endblock %}

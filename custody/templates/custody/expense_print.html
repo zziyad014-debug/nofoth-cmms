@@ -1,0 +1,20 @@
+{% extends "base_print.html" %}
+{% block title %}سند صرف {{ expense.voucher_number }}{% endblock %}
+{% block print_content %}
+<h2 style="text-align:center;">سند صرف من العهدة الدورية</h2>
+<table>
+  <tr><th>رقم السند</th><td>{{ expense.voucher_number }}</td></tr>
+  <tr><th>دورة العهدة</th><td>{{ expense.custody_period.name }}</td></tr>
+  <tr><th>الموقع / الجهة</th><td>{{ expense.site }}</td></tr>
+  <tr><th>نوع الصرف</th><td>{{ expense.get_expense_type_display }}</td></tr>
+  <tr><th>التذكرة المرتبطة</th><td>{{ expense.ticket.reference_number|default:"—" }}</td></tr>
+  <tr><th>البيان</th><td>{{ expense.description|default:"—" }}</td></tr>
+  <tr><th>أُصدر بواسطة</th><td>{{ expense.created_by }}</td></tr>
+  <tr><th>التاريخ</th><td>{{ expense.created_at|date:"Y-m-d H:i" }}</td></tr>
+</table>
+<div class="amount-box">المبلغ: {{ expense.amount }} ريال سعودي</div>
+<div class="signatures">
+  <div>توقيع المستلم</div>
+  <div>توقيع المسؤول المالي</div>
+</div>
+{% endblock %}

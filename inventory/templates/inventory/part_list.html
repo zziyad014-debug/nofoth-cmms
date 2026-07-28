@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}مخزون قطع الغيار{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4>مخزون قطع الغيار</h4>
+  <div class="d-flex gap-2">
+    <a href="?low_only=1" class="btn btn-outline-danger">القطع المنخفضة فقط</a>
+    <a href="{% url 'inventory:part_create' %}" class="btn btn-success">+ إضافة قطعة</a>
+  </div>
+</div>
+<div class="table-responsive-card p-3">
+  <div class="table-responsive">
+  <table class="table table-hover align-middle mb-0">
+    <thead><tr><th>الاسم</th><th>الكود</th><th>الموقع</th><th>الكمية الحالية</th><th>حد الطلب</th><th>تكلفة الوحدة</th><th></th></tr></thead>
+    <tbody>
+    {% for p in parts %}
+      <tr class="{% if p.is_low_stock %}table-danger{% endif %}">
+        <td><a href="{% url 'inventory:part_detail' p.pk %}">{{ p.name }}</a></td>
+        <td>{{ p.code }}</td>
+        <td>{{ p.site|default:"مخزون مركزي" }}</td>
+        <td>{{ p.quantity_on_hand }} {{ p.unit }}</td>
+        <td>{{ p.reorder_level }}</td>
+        <td>{{ p.unit_cost }}</td>
+        <td><a href="{% url 'inventory:part_update' p.pk %}" class="btn btn-sm btn-outline-primary">تعديل</a></td>
+      </tr>
+    {% empty %}<tr><td colspan="7" class="text-center text-muted py-3">لا توجد قطع مسجّلة</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endblock %}

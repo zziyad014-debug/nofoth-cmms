@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}لوحة التحكم{% endblock %}
+{% block content %}
+
+{% if is_admin_dashboard %}
+  <h4 class="mb-3">لوحة تحكم المسؤول</h4>
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-2"><div class="stat-card bg-stat-1"><h2>{{ counts.new }}</h2><div>جديدة</div></div></div>
+    <div class="col-6 col-md-2"><div class="stat-card bg-stat-3"><h2>{{ counts.assigned }}</h2><div>موكّلة</div></div></div>
+    <div class="col-6 col-md-2"><div class="stat-card bg-stat-2"><h2>{{ counts.in_progress }}</h2><div>قيد التنفيذ</div></div></div>
+    <div class="col-6 col-md-2"><div class="stat-card bg-stat-1" style="background: linear-gradient(135deg,#14875a,#0f5132);"><h2>{{ counts.completed }}</h2><div>مكتملة</div></div></div>
+    <div class="col-6 col-md-2"><div class="stat-card bg-stat-5"><h2>{{ counts.emergency_open }}</h2><div>طارئة مفتوحة</div></div></div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-lg-7">
+      <div class="table-responsive-card p-3">
+        <h5 class="mb-3">آخر التذاكر</h5>
+        <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead><tr><th>الرقم</th><th>الموقع</th><th>الأولوية</th><th>الحالة</th><th></th></tr></thead>
+          <tbody>
+          {% for t in recent_tickets %}
+            <tr>
+              <td>{{ t.reference_number }}</td>
+              <td>{{ t.site }}</td>
+              <td><span class="badge badge-priority-{{ t.priority }}">{{ t.get_priority_display }}</span></td>
+              <td><span class="badge badge-status-{{ t.status }}">{{ t.get_status_display }}</span></td>
+              <td><a href="{% url 'tickets:ticket_detail' t.pk %}" class="btn btn-sm btn-outline-success">عرض</a></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="text-center text-muted py-3">لا توجد تذاكر بعد</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="table-responsive-card p-3 mb-3">
+        <h5 class="mb-3">⚠️ صيانة وقائية مستحقة قريبًا</h5>
+        {% for pm in due_pm %}
+          <div class="d-flex justify-content-between border-bottom py-2">
+            <span>{{ pm.title }} <small class="text-muted">({{ pm.site }})</small></span>
+            <span class="badge {% if pm.is_overdue %}text-bg-danger{% else %}text-bg-warning{% endif %}">{{ pm.next_due_date }}</span>
+          </div>
+        {% empty %}
+          <p class="text-muted mb-0">لا توجد مهام مستحقة قريبًا.</p>
+        {% endfor %}
+      </div>
+      <div class="table-responsive-card p-3">
+        <h5 class="mb-3">📦 قطع وصلت لحد إعادة الطلب</h5>
+        {% for p in low_stock_parts %}
+          <div class="d-flex justify-content-between border-bottom py-2">
+            <span>{{ p.name }}</span>
+            <span class="badge text-bg-danger">{{ p.quantity_on_hand }} {{ p.unit }}</span>
+          </div>
+        {% empty %}
+          <p class="text-muted mb-0">لا يوجد نقص حاليًا.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+{% else %}
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4>تذاكري - {{ user.site }}</h4>
+    <a href="{% url 'tickets:ticket_create' %}" class="btn btn-success">+ تذكرة صيانة جديدة</a>
+  </div>
+  <div class="table-responsive-card p-3">
+    <h5 class="mb-3">التذاكر المفتوحة ({{ my_tickets_open|length }})</h5>
+    <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>الرقم</th><th>نوع العطل</th><th>الأولوية</th><th>الحالة</th><th></th></tr></thead>
+      <tbody>
+      {% for t in my_tickets_open %}
+        <tr>
+          <td>{{ t.reference_number }}</td>
+          <td>{{ t.get_fault_type_display }}</td>
+          <td><span class="badge badge-priority-{{ t.priority }}">{{ t.get_priority_display }}</span></td>
+          <td><span class="badge badge-status-{{ t.status }}">{{ t.get_status_display }}</span></td>
+          <td><a href="{% url 'tickets:ticket_detail' t.pk %}" class="btn btn-sm btn-outline-success">عرض</a></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="text-center text-muted py-3">لا توجد تذاكر مفتوحة حاليًا</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

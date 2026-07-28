@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}المستخدمون{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4>المستخدمون والصلاحيات</h4>
+  <a href="{% url 'accounts:user_create' %}" class="btn btn-success">+ مستخدم جديد</a>
+</div>
+<div class="table-responsive-card p-3">
+  <div class="table-responsive">
+  <table class="table table-hover align-middle mb-0">
+    <thead><tr><th>اسم المستخدم</th><th>الاسم الكامل</th><th>الدور</th><th>الموقع</th><th>الحالة</th><th></th></tr></thead>
+    <tbody>
+    {% for u in users %}
+      <tr>
+        <td>{{ u.username }}</td>
+        <td>{{ u.get_full_name }}</td>
+        <td>{{ u.get_role_display }}</td>
+        <td>{{ u.site|default:"—" }}</td>
+        <td>{% if u.is_active %}<span class="badge text-bg-success">مفعّل</span>{% else %}<span class="badge text-bg-secondary">معطّل</span>{% endif %}</td>
+        <td class="d-flex gap-1">
+          <a href="{% url 'accounts:user_update' u.pk %}" class="btn btn-sm btn-outline-primary">تعديل</a>
+          <a href="{% url 'accounts:user_set_password' u.pk %}" class="btn btn-sm btn-outline-warning">كلمة المرور</a>
+          <form method="post" action="{% url 'accounts:user_toggle_active' u.pk %}">
+            {% csrf_token %}
+            <button class="btn btn-sm btn-outline-secondary">{% if u.is_active %}تعطيل{% else %}تفعيل{% endif %}</button>
+          </form>
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6" class="text-center text-muted py-3">لا يوجد مستخدمون</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endblock %}

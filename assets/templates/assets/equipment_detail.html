@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ equipment.name }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4>{{ equipment.name }} <small class="text-muted">({{ equipment.asset_tag }})</small></h4>
+  {% if user.is_admin_role %}<a href="{% url 'assets:equipment_update' equipment.pk %}" class="btn btn-outline-primary">تعديل</a>{% endif %}
+</div>
+
+<div class="card p-3 mb-4">
+  <p class="mb-1"><strong>الموقع:</strong> {{ equipment.site }}</p>
+  <p class="mb-1"><strong>النوع:</strong> {{ equipment.get_category_display }}</p>
+  <p class="mb-1"><strong>الشركة المصنّعة:</strong> {{ equipment.manufacturer|default:"—" }} | <strong>الموديل:</strong> {{ equipment.model_number|default:"—" }}</p>
+  <p class="mb-1"><strong>تاريخ التركيب:</strong> {{ equipment.install_date|default:"—" }}</p>
+  <p class="mb-0"><strong>عدد الأعطال المسجّلة:</strong> {{ equipment.failure_count }}</p>
+</div>
+
+<h5>تاريخ الأعطال والإصلاحات الكامل</h5>
+<div class="table-responsive-card p-3">
+  <div class="table-responsive">
+  <table class="table table-sm mb-0">
+    <thead><tr><th>الرقم</th><th>نوع العطل</th><th>الحالة</th><th>التكلفة</th><th>تاريخ الإنشاء</th><th></th></tr></thead>
+    <tbody>
+    {% for t in history %}
+      <tr>
+        <td>{{ t.reference_number }}</td>
+        <td>{{ t.get_fault_type_display }}</td>
+        <td><span class="badge badge-status-{{ t.status }}">{{ t.get_status_display }}</span></td>
+        <td>{{ t.repair_cost }}</td>
+        <td>{{ t.created_at|date:"Y-m-d" }}</td>
+        <td><a href="{% url 'tickets:ticket_detail' t.pk %}">عرض</a></td>
+      </tr>
+    {% empty %}<tr><td colspan="6" class="text-center text-muted py-3">لا يوجد سجل أعطال لهذه المعدة</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endblock %}

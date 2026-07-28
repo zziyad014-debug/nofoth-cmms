@@ -1,0 +1,58 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-cmms}
+      POSTGRES_USER: ${DB_USER:-cmms}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-cmms}
+    volumes:
+      - cmms_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-cmms}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DB_ENGINE: postgres
+      DB_HOST: db
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    volumes:
+      - cmms_media:/app/media
+      - cmms_static:/app/staticfiles
+    command: >
+      sh -c "python manage.py makemigrations --noinput &&
+             python manage.py migrate &&
+             python manage.py collectstatic --noinput &&
+             gunicorn cmms.wsgi:application --bind 0.0.0.0:8000 --workers 3"
+
+  # حاوية اختيارية لتشغيل التنبيهات اليومية (صيانة وقائية / نقص مخزون) تلقائيًا
+  scheduler:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DB_ENGINE: postgres
+      DB_HOST: db
+    depends_on:
+      db:
+        condition: service_healthy
+    command: >
+      sh -c "while true; do
+               python manage.py run_daily_checks;
+               sleep 86400;
+             done"
+
+volumes:
+  cmms_db_data:
+  cmms_media:
+  cmms_static:

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}طباعة{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Tajawal', sans-serif; padding: 30px; color: #111; }
+        .letterhead { text-align: center; border-bottom: 3px solid #0f5132; padding-bottom: 12px; margin-bottom: 24px; }
+        .letterhead h1 { font-size: 22px; margin: 0; color: #0f5132; }
+        .letterhead p { margin: 2px 0; color: #555; }
+        table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+        td, th { border: 1px solid #ccc; padding: 8px 12px; text-align: right; }
+        th { background: #f0f2f1; width: 30%; }
+        .amount-box { font-size: 20px; font-weight: 900; color: #0f5132; text-align: center; padding: 12px; border: 2px dashed #0f5132; margin: 20px 0; border-radius: 8px; }
+        .signatures { display: flex; justify-content: space-between; margin-top: 60px; }
+        .signatures div { text-align: center; width: 45%; border-top: 1px solid #333; padding-top: 6px; }
+        .print-btn { margin-bottom: 20px; }
+        @media print { .no-print { display: none !important; } body { padding: 0; } }
+    </style>
+</head>
+<body>
+<div class="no-print print-btn">
+    <button onclick="window.print()">🖨️ طباعة</button>
+</div>
+<div class="letterhead">
+    <h1>{{ COMPANY_NAME }}</h1>
+    <p>قسم الصيانة</p>
+</div>
+{% block print_content %}{% endblock %}
+</body>
+</html>

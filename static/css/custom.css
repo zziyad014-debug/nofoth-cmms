@@ -1,0 +1,60 @@
+:root {
+    --brand: #0f5132;
+    --brand-dark: #0a3622;
+}
+
+body {
+    font-family: 'Tajawal', 'Segoe UI', sans-serif;
+    background-color: #f5f7f6;
+}
+
+.app-navbar {
+    background-color: var(--brand);
+}
+
+.card {
+    border: none;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    border-radius: 0.75rem;
+}
+
+.stat-card {
+    border-radius: 0.75rem;
+    color: #fff;
+    padding: 1.25rem;
+}
+
+.stat-card h2 {
+    font-weight: 900;
+    margin-bottom: 0.25rem;
+}
+
+.bg-stat-1 { background: linear-gradient(135deg, #0f5132, #14875a); }
+.bg-stat-2 { background: linear-gradient(135deg, #b45309, #d97706); }
+.bg-stat-3 { background: linear-gradient(135deg, #1d4ed8, #2563eb); }
+.bg-stat-4 { background: linear-gradient(135deg, #6d28d9, #7c3aed); }
+.bg-stat-5 { background: linear-gradient(135deg, #b91c1c, #dc2626); }
+
+.table-responsive-card {
+    background: #fff;
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.badge-priority-NORMAL { background-color: #6c757d; }
+.badge-priority-URGENT { background-color: #d97706; }
+.badge-priority-EMERGENCY { background-color: #dc2626; }
+
+.badge-status-NEW { background-color: #6c757d; }
+.badge-status-ASSIGNED { background-color: #2563eb; }
+.badge-status-IN_PROGRESS { background-color: #d97706; }
+.badge-status-COMPLETED { background-color: #14875a; }
+.badge-status-CANCELLED { background-color: #9ca3af; }
+
+@media print {
+    .no-print { display: none !important; }
+}
+
+@media (max-width: 576px) {
+    .stat-card h2 { font-size: 1.5rem; }
+}

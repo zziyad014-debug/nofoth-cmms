@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}المقاولون الخارجيون{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4>المقاولون الخارجيون المعتمدون</h4>
+  <a href="{% url 'workforce:contractor_create' %}" class="btn btn-success">+ إضافة مقاول</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-3">
+    <select name="specialty" class="form-select" onchange="this.form.submit()">
+      <option value="">كل التخصصات</option>
+      {% for value, label in specialty_choices %}<option value="{{ value }}" {% if selected_specialty == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3">
+    <select name="region" class="form-select" onchange="this.form.submit()">
+      <option value="">كل المناطق</option>
+      {% for r in regions %}<option value="{{ r.pk }}" {% if selected_region == r.pk|stringformat:"s" %}selected{% endif %}>{{ r.name }}</option>{% endfor %}
+    </select>
+  </div>
+</form>
+
+<div class="table-responsive-card p-3">
+  <div class="table-responsive">
+  <table class="table table-hover align-middle mb-0">
+    <thead><tr><th>الاسم</th><th>التخصص</th><th>المنطقة</th><th>مسؤول التواصل</th><th>الجوال</th><th>الحالة</th><th></th></tr></thead>
+    <tbody>
+    {% for c in contractors %}
+      <tr>
+        <td><a href="{% url 'workforce:contractor_detail' c.pk %}">{{ c.company_name }}</a></td>
+        <td>{{ c.get_specialty_display }}</td>
+        <td>{{ c.region|default:"—" }}</td>
+        <td>{{ c.contact_person }}</td>
+        <td>{{ c.phone }}</td>
+        <td>{% if c.is_active %}<span class="badge text-bg-success">معتمد</span>{% else %}<span class="badge text-bg-secondary">موقوف</span>{% endif %}</td>
+        <td class="d-flex gap-1">
+          <a href="{% url 'workforce:contractor_update' c.pk %}" class="btn btn-sm btn-outline-primary">تعديل</a>
+          <a href="{% url 'workforce:contractor_delete' c.pk %}" class="btn btn-sm btn-outline-danger">حذف</a>
+        </td>
+      </tr>
+    {% empty %}<tr><td colspan="7" class="text-center text-muted py-3">لا يوجد مقاولون</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endblock %}

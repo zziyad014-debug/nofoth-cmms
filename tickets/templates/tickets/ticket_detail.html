@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}{{ ticket.reference_number }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h4>تذكرة {{ ticket.reference_number }}
+    <span class="badge badge-priority-{{ ticket.priority }}">{{ ticket.get_priority_display }}</span>
+    <span class="badge badge-status-{{ ticket.status }}">{{ ticket.get_status_display }}</span>
+  </h4>
+  {% if user.is_admin_role %}
+  <div class="d-flex gap-2 no-print">
+    <a href="{% url 'custody:expense_create' %}?ticket={{ ticket.pk }}" class="btn btn-sm btn-outline-dark">سند صرف عهدة</a>
+    <a href="{% url 'custody:invoice_create' %}?ticket={{ ticket.pk }}" class="btn btn-sm btn-outline-dark">إصدار فاتورة</a>
+  </div>
+  {% endif %}
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card p-3 mb-3">
+      <h6 class="text-muted">تفاصيل الطلب</h6>
+      <p class="mb-1"><strong>الموقع:</strong> {{ ticket.site }}</p>
+      <p class="mb-1"><strong>مقدّم الطلب:</strong> {{ ticket.requester_name }}</p>
+      <p class="mb-1"><strong>نوع العطل:</strong> {{ ticket.get_fault_type_display }}</p>
+      <p class="mb-1"><strong>المعدة المرتبطة:</strong> {% if ticket.equipment %}<a href="{% url 'assets:equipment_detail' ticket.equipment.pk %}">{{ ticket.equipment }}</a>{% else %}—{% endif %}</p>
+      <p class="mb-1"><strong>الوصف:</strong></p>
+      <p class="border rounded p-2 bg-light">{{ ticket.description|linebreaks }}</p>
+      <p class="mb-0 text-muted small">أُنشئت في {{ ticket.created_at|date:"Y-m-d H:i" }}</p>
+    </div>
+
+    {% if user.is_admin_role %}
+    <div class="card p-3 mb-3 no-print">
+      <h6 class="text-muted">تحديث الحالة</h6>
+      <form method="post" action="" class="d-flex flex-wrap gap-2 align-items-start">
+        {% csrf_token %}
+        <div class="flex-grow-1">{{ status_note_form.note }}</div>
+        <div class="d-flex flex-wrap gap-2">
+          {% if ticket.status == "NEW" %}
+          <button formaction="{% url 'tickets:ticket_change_status' ticket.pk 'IN_PROGRESS' %}" class="btn btn-sm btn-warning">بدء التنفيذ</button>
+          {% endif %}
+          {% if ticket.status == "ASSIGNED" %}
+          <button formaction="{% url 'tickets:ticket_change_status' ticket.pk 'IN_PROGRESS' %}" class="btn btn-sm btn-warning">بدء التنفيذ</button>
+          {% endif %}
+          {% if ticket.status == "IN_PROGRESS" %}
+          <button formaction="{% url 'tickets:ticket_change_status' ticket.pk 'COMPLETED' %}" class="btn btn-sm btn-success">إكمال التذكرة</button>
+          {% endif %}
+          {% if ticket.is_open %}
+          <button formaction="{% url 'tickets:ticket_change_status' ticket.pk 'CANCELLED' %}" class="btn btn-sm btn-outline-danger">إلغاء</button>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+
+    <div class="card p-3 mb-3 no-print">
+      <h6 class="text-muted">تعيين فني / مقاول</h6>
+      <form method="post" action="{% url 'tickets:ticket_assign' ticket.pk %}" class="row g-2">
+        {% csrf_token %}
+        <div class="col-md-4">{{ assign_form.technician }}</div>
+        <div class="col-md-4">{{ assign_form.contractor }}</div>
+        <div class="col-md-3">{{ assign_form.note }}</div>
+        <div class="col-md-1"><button class="btn btn-primary w-100">حفظ</button></div>
+      </form>
+    </div>
+
+    <div class="card p-3 mb-3 no-print">
+      <h6 class="text-muted">التكلفة والقطع والتقييم</h6>
+      <form method="post" action="{% url 'tickets:ticket_update_cost' ticket.pk %}">
+        {% csrf_token %}
+        <div class="row g-2">
+          <div class="col-md-4">
+            <label class="form-label small">{{ cost_form.repair_cost.label }}</label>
+            {{ cost_form.repair_cost }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small">{{ cost_form.quality_rating.label }}</label>
+            {{ cost_form.quality_rating }}
+          </div>
+          <div class="col-md-4 d-flex align-items-center">
+            <div class="form-check mt-4">{{ cost_form.used_parts }} <label class="form-check-label">{{ cost_form.used_parts.label }}</label></div>
+          </div>
+          <div class="col-md-12">
+            <label class="form-label small">{{ cost_form.parts_description.label }}</label>
+            {{ cost_form.parts_description }}
+          </div>
+          <div class="col-md-12">
+            <label class="form-label small">{{ cost_form.admin_notes.label }}</label>
+            {{ cost_form.admin_notes }}
+          </div>
+        </div>
+        <button class="btn btn-primary mt-2">حفظ</button>
+      </form>
+    </div>
+
+    <div class="card p-3 mb-3 no-print">
+      <h6 class="text-muted">تسجيل استهلاك قطعة من المخزون</h6>
+      <form method="post" action="{% url 'tickets:ticket_add_part_usage' ticket.pk %}" class="row g-2">
+        {% csrf_token %}
+        <div class="col-md-6">{{ part_usage_form.spare_part }}</div>
+        <div class="col-md-4">{{ part_usage_form.quantity }}</div>
+        <div class="col-md-2"><button class="btn btn-outline-primary w-100">تسجيل</button></div>
+      </form>
+      {% if part_usages %}
+      <table class="table table-sm mt-2 mb-0">
+        <thead><tr><th>القطعة</th><th>الكمية</th><th>التكلفة</th></tr></thead>
+        <tbody>
+        {% for pu in part_usages %}<tr><td>{{ pu.spare_part }}</td><td>{{ pu.quantity }}</td><td>{{ pu.total_cost }}</td></tr>{% endfor %}
+        </tbody>
+      </table>
+      {% endif %}
+    </div>
+    {% else %}
+    <div class="card p-3 mb-3">
+      <h6 class="text-muted">التكلفة</h6>
+      <p class="mb-0">{{ ticket.repair_cost }} ريال</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card p-3">
+      <h6 class="text-muted mb-3">سجل تتبع التذكرة (Audit Trail)</h6>
+      <ul class="list-unstyled">
+        {% for h in history %}
+        <li class="border-bottom py-2">
+          <div class="d-flex justify-content-between">
+            <strong>{{ h.get_new_status_display }}</strong>
+            <span class="text-muted small">{{ h.changed_at|date:"Y-m-d H:i" }}</span>
+          </div>
+          <div class="text-muted small">بواسطة: {{ h.changed_by|default:"النظام" }}{% if h.note %} - {{ h.note }}{% endif %}</div>
+        </li>
+        {% empty %}<li class="text-muted">لا يوجد سجل بعد</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

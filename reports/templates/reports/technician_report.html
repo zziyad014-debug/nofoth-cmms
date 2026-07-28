@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}تقرير الفنيين والمقاولين{% endblock %}
+{% block content %}
+<h4 class="mb-3">أداء الفنيين الداخليين</h4>
+<div class="table-responsive-card p-3 mb-4">
+  <div class="table-responsive">
+  <table class="table table-hover align-middle mb-0">
+    <thead><tr><th>الفني</th><th>التخصص</th><th>عدد المهام</th><th>المكتملة</th><th>متوسط الاستجابة (ساعة)</th><th>متوسط الجودة</th><th>إجمالي التكلفة</th></tr></thead>
+    <tbody>
+    {% for row in tech_rows %}
+      <tr>
+        <td><a href="{% url 'workforce:technician_detail' row.technician.pk %}">{{ row.technician.name }}</a></td>
+        <td>{{ row.technician.get_specialty_display }}</td>
+        <td>{{ row.stats.total_assigned }}</td>
+        <td>{{ row.stats.completed }}</td>
+        <td>{{ row.stats.avg_response_hours|default:"—" }}</td>
+        <td>{{ row.stats.avg_quality|default:"—" }}</td>
+        <td>{{ row.stats.total_cost }}</td>
+      </tr>
+    {% empty %}<tr><td colspan="7" class="text-center text-muted py-3">لا يوجد فنيون</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+
+<h4 class="mb-3">أداء المقاولين الخارجيين</h4>
+<div class="table-responsive-card p-3">
+  <div class="table-responsive">
+  <table class="table table-hover align-middle mb-0">
+    <thead><tr><th>المقاول</th><th>التخصص</th><th>عدد المهام</th><th>المكتملة</th><th>متوسط الاستجابة (ساعة)</th><th>متوسط الجودة</th><th>إجمالي التكلفة</th></tr></thead>
+    <tbody>
+    {% for row in contractor_rows %}
+      <tr>
+        <td><a href="{% url 'workforce:contractor_detail' row.contractor.pk %}">{{ row.contractor.company_name }}</a></td>
+        <td>{{ row.contractor.get_specialty_display }}</td>
+        <td>{{ row.stats.total_assigned }}</td>
+        <td>{{ row.stats.completed }}</td>
+        <td>{{ row.stats.avg_response_hours|default:"—" }}</td>
+        <td>{{ row.stats.avg_quality|default:"—" }}</td>
+        <td>{{ row.stats.total_cost }}</td>
+      </tr>
+    {% empty %}<tr><td colspan="7" class="text-center text-muted py-3">لا يوجد مقاولون</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endblock %}

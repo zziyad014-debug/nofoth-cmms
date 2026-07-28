@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}الملخص الشهري{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 no-print">
+  <h4>الملخص الشهري - {{ year }}/{{ month }}</h4>
+  <form method="get" class="d-flex gap-2">
+    <input type="number" name="year" value="{{ year }}" class="form-control" style="width: 100px;">
+    <input type="number" name="month" value="{{ month }}" class="form-control" style="width: 90px;" min="1" max="12">
+    <button class="btn btn-outline-success">تحديث</button>
+    <button type="button" onclick="window.print()" class="btn btn-outline-dark">طباعة</button>
+  </form>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-4"><div class="stat-card bg-stat-3"><h2>{{ tickets_count }}</h2><div>عدد التذاكر</div></div></div>
+  <div class="col-6 col-md-4"><div class="stat-card bg-stat-1"><h2>{{ completed_count }}</h2><div>المكتملة</div></div></div>
+  <div class="col-6 col-md-4"><div class="stat-card bg-stat-2"><h2>{{ total_cost }}</h2><div>إجمالي الصرف (ريال)</div></div></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-4">
+    <div class="table-responsive-card p-3">
+      <h6>حسب الأولوية</h6>
+      <table class="table table-sm mb-0">
+        <thead><tr><th>الأولوية</th><th>العدد</th><th>التكلفة</th></tr></thead>
+        <tbody>{% for row in by_priority %}<tr><td>{{ row.priority }}</td><td>{{ row.count }}</td><td>{{ row.total|default:0 }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="table-responsive-card p-3">
+      <h6>حسب نوع العطل</h6>
+      <table class="table table-sm mb-0">
+        <thead><tr><th>النوع</th><th>العدد</th><th>التكلفة</th></tr></thead>
+        <tbody>{% for row in by_fault_type %}<tr><td>{{ row.fault_type }}</td><td>{{ row.count }}</td><td>{{ row.total|default:0 }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="table-responsive-card p-3">
+      <h6>حسب الموقع</h6>
+      <table class="table table-sm mb-0">
+        <thead><tr><th>الموقع</th><th>العدد</th><th>التكلفة</th></tr></thead>
+        <tbody>{% for row in by_site %}<tr><td>{{ row.site__name }}</td><td>{{ row.count }}</td><td>{{ row.total|default:0 }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

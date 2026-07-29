@@ -22,7 +22,7 @@ def dashboard(request):
     user = request.user
 
     if user.is_admin_role:
-        tickets_qs = Ticket.objects.select_related("site", "fault_category")
+        tickets_qs = Ticket.objects.select_related("site")
         open_statuses = [Ticket.Status.NEW, Ticket.Status.ASSIGNED, Ticket.Status.IN_PROGRESS]
         context = {
             "is_admin_dashboard": True,
@@ -44,7 +44,7 @@ def dashboard(request):
             ).select_related("site")[:10],
         }
     else:
-        my_tickets = Ticket.objects.filter(site=user.site).select_related("fault_category") if user.site_id else Ticket.objects.none()
+        my_tickets = Ticket.objects.filter(site=user.site) if user.site_id else Ticket.objects.none()
         context = {
             "is_admin_dashboard": False,
             "my_tickets_open": my_tickets.exclude(status=Ticket.Status.COMPLETED).order_by("-created_at"),

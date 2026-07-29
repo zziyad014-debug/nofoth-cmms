@@ -51,7 +51,7 @@ def site_detail(request, pk):
     site = get_object_or_404(Site, pk=pk)
     if not request.user.is_admin_role and request.user.site_id != site.id:
         raise PermissionDenied("لا يمكنك عرض بيانات موقع آخر.")
-    tickets = site.tickets.select_related("fault_category").order_by("-created_at")[:20]
+    tickets = site.tickets.order_by("-created_at")[:20]
     equipment = site.equipment.all()
     return render(request, "locations/site_detail.html", {
         "site": site, "tickets": tickets, "equipment": equipment,

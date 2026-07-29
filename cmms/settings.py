@@ -107,6 +107,9 @@ if DB_ENGINE == "postgres":
             "HOST": os.environ.get("DB_HOST", "db"),
             "PORT": os.environ.get("DB_PORT", "5432"),
             "CONN_MAX_AGE": 60,
+            # مهلة اتصال قصيرة حتى يفشل الاتصال بسرعة وبرسالة خطأ واضحة
+            # بدلاً من التعليق إلى ما لا نهاية عند تعذر الوصول لقاعدة البيانات
+            "OPTIONS": {"connect_timeout": 5},
         }
     }
 else:

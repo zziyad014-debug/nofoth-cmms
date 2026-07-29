@@ -32,8 +32,9 @@ services:
     command: >
       sh -c "python manage.py makemigrations --noinput &&
              python manage.py migrate &&
+             python manage.py seed_data &&
              python manage.py collectstatic --noinput &&
-             gunicorn cmms.wsgi:application --bind 0.0.0.0:8000 --workers 3"
+             gunicorn cmms.wsgi:application --bind 0.0.0.0:${PORT:-8000} --workers 3"
 
   # حاوية اختيارية لتشغيل التنبيهات اليومية (صيانة وقائية / نقص مخزون) تلقائيًا
   scheduler:
